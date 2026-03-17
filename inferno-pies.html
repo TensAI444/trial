@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inferno Pies — Wood-Fired Pizza</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0806;
+    --dark: #110e0a;
+    --surface: #1a1410;
+    --surface2: #221c15;
+    --orange: #f97316;
+    --red: #dc2626;
+    --amber: #f59e0b;
+    --cream: #fef3c7;
+    --text: #fdf8f0;
+    --muted: #a89880;
+    --border: rgba(249,115,22,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 4rem;
+    background: rgba(10,8,6,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 900;
+    color: var(--orange); letter-spacing: 0.02em;
+  }
+  .nav-logo span { color: var(--cream); }
+  .nav-links { display: flex; gap: 2.5rem; }
+  .nav-links a {
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--orange); }
+  .nav-cta {
+    padding: 0.6rem 1.4rem;
+    border: 1px solid var(--orange);
+    border-radius: 2px;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--orange);
+    text-decoration: none; transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--orange); color: var(--black); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 80%, rgba(220,38,38,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(249,115,22,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, rgba(10,8,6,0) 0%, var(--black) 100%);
+    z-index: 0;
+  }
+
+  /* fire flicker dots */
+  .ember {
+    position: absolute; border-radius: 50%;
+    animation: float linear infinite;
+    z-index: 0; pointer-events: none;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) scale(1); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) scale(0.3); opacity: 0; }
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--orange);
+    position: relative; z-index: 1;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 900; line-height: 0.9;
+    color: var(--text);
+    position: relative; z-index: 1;
+    margin: 1rem 0 0.5rem;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+  .hero-title em {
+    font-style: italic; color: var(--orange);
+    display: block;
+  }
+  .hero-sub {
+    font-size: 1rem; font-weight: 300;
+    color: var(--muted); max-width: 420px;
+    line-height: 1.7; position: relative; z-index: 1;
+    margin: 1.5rem auto 2.5rem;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    justify-content: center;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+  .btn-fire {
+    padding: 0.9rem 2.2rem;
+    background: var(--orange);
+    color: var(--black);
+    font-weight: 700; font-size: 0.8rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .btn-fire:hover { background: var(--amber); transform: translateY(-2px); }
+  .btn-ghost {
+    padding: 0.9rem 2.2rem;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--text);
+    font-weight: 500; font-size: 0.8rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+  .hero-scroll {
+    position: absolute; bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    z-index: 1; animation: fadeUp 1s ease 0.5s both;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--orange), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; } 50% { opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── STRIP ── */
+  .strip {
+    background: var(--orange);
+    padding: 1rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .strip-inner {
+    display: inline-block;
+    animation: marquee 20s linear infinite;
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--black);
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── SECTION SHARED ── */
+  section { padding: 6rem 4rem; }
+  .section-label {
+    font-size: 0.65rem; font-weight: 600;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--orange); margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 900; line-height: 1.1;
+    color: var(--text); margin-bottom: 1rem;
+  }
+  .section-title em { font-style: italic; color: var(--orange); }
+  .section-desc {
+    font-size: 0.95rem; color: var(--muted);
+    line-height: 1.8; max-width: 520px;
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+    background: var(--dark);
+  }
+  .about-visual {
+    position: relative; height: 460px;
+  }
+  .about-box {
+    position: absolute; border-radius: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .about-box.big {
+    width: 75%; height: 80%; top: 0; right: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-box.small {
+    width: 45%; height: 50%; bottom: 0; left: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-color: var(--orange);
+  }
+  .pizza-emoji { font-size: 5rem; filter: drop-shadow(0 0 20px rgba(249,115,22,0.5)); }
+  .stat-block { text-align: center; padding: 1rem; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 900; color: var(--orange);
+    line-height: 1;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; margin-top: 4px; }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-top: 2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.25rem;
+    text-align: center;
+  }
+  .stat-card .n {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900; color: var(--orange);
+  }
+  .stat-card .l { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  /* ── MENU ── */
+  #menu { background: var(--black); }
+  .menu-header {
+    display: flex; align-items: flex-end;
+    justify-content: space-between; margin-bottom: 3rem;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .menu-tabs {
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+  }
+  .tab {
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 2px; background: transparent;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); cursor: pointer; transition: all 0.2s;
+  }
+  .tab.active, .tab:hover { border-color: var(--orange); color: var(--orange); }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden; transition: all 0.3s;
+    cursor: pointer;
+  }
+  .menu-card:hover { border-color: var(--orange); transform: translateY(-4px); }
+  .menu-card-img {
+    height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface2); font-size: 4rem;
+    position: relative; overflow: hidden;
+  }
+  .menu-card-img::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, var(--surface));
+  }
+  .menu-tag {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--orange); color: var(--black);
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 2px; z-index: 1;
+  }
+  .menu-card-body { padding: 1.2rem; }
+  .menu-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--text); margin-bottom: 0.4rem;
+  }
+  .menu-card-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
+  .menu-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .menu-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700; color: var(--orange);
+  }
+  .add-btn {
+    width: 32px; height: 32px;
+    border: 1px solid var(--orange); border-radius: 50%;
+    background: transparent; color: var(--orange);
+    font-size: 1.1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .add-btn:hover { background: var(--orange); color: var(--black); }
+
+  /* ── SPECIALS ── */
+  #specials {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .specials-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2rem; margin-top: 3rem;
+  }
+  .special-card {
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 6px; background: var(--dark);
+    transition: border-color 0.2s;
+  }
+  .special-card:hover { border-color: var(--orange); }
+  .special-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .special-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--text); margin-bottom: 0.5rem;
+  }
+  .special-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+  .special-badge {
+    display: inline-block; margin-top: 1rem;
+    background: rgba(249,115,22,0.15);
+    border: 1px solid rgba(249,115,22,0.3);
+    color: var(--orange); font-size: 0.7rem;
+    font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 4px 10px;
+    border-radius: 2px;
+  }
+
+  /* ── TESTIMONIALS ── */
+  #reviews { background: var(--dark); }
+  .reviews-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  .review-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px; padding: 1.75rem;
+  }
+  .stars { color: var(--amber); font-size: 0.9rem; margin-bottom: 1rem; }
+  .review-text { font-size: 0.9rem; color: var(--muted); line-height: 1.7; font-style: italic; margin-bottom: 1.25rem; }
+  .review-author { display: flex; align-items: center; gap: 0.75rem; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--orange); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; color: var(--black);
+    flex-shrink: 0;
+  }
+  .author-name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .author-loc { font-size: 0.7rem; color: var(--muted); }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--black);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem; }
+  .contact-item { display: flex; gap: 1rem; align-items: flex-start; }
+  .contact-icon {
+    width: 40px; height: 40px; border-radius: 4px;
+    background: rgba(249,115,22,0.12);
+    border: 1px solid rgba(249,115,22,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+  .contact-detail-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); }
+  .contact-detail-val { font-size: 0.9rem; color: var(--text); margin-top: 2px; line-height: 1.6; }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-field { display: flex; flex-direction: column; gap: 6px; }
+  .form-field label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .form-field input, .form-field textarea, .form-field select {
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px; color: var(--text);
+    font-family: 'Barlow', sans-serif; font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  .form-field input:focus, .form-field textarea:focus, .form-field select:focus {
+    outline: none; border-color: var(--orange);
+  }
+  .form-field textarea { resize: vertical; min-height: 100px; }
+  .form-field select option { background: var(--dark); }
+  .submit-btn {
+    padding: 0.9rem 2rem;
+    background: var(--orange); color: var(--black);
+    border: none; border-radius: 4px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s;
+    align-self: flex-start;
+  }
+  .submit-btn:hover { background: var(--amber); transform: translateY(-2px); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    padding: 3rem 4rem;
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 900; color: var(--orange);
+  }
+  .footer-logo span { color: var(--cream); }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a { font-size: 0.75rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--orange); }
+  .footer-copy { font-size: 0.7rem; color: var(--muted); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    #about, #contact { grid-template-columns: 1fr; gap: 2.5rem; }
+    .about-visual { height: 280px; }
+    .specials-grid, .reviews-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; align-items: flex-start; padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Inferno<span> Pies</span></div>
+  <div class="nav-links">
+    <a href="#about">Our Story</a>
+    <a href="#menu">Menu</a>
+    <a href="#specials">Specials</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a href="#contact" class="nav-cta">Order Now</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-eyebrow">Wood-Fired · Cebu City · Est. 2019</div>
+  <h1 class="hero-title">Where Every<em>Slice Burns</em></h1>
+  <p class="hero-sub">Hand-stretched dough, 900°F oak-fired oven, and toppings sourced fresh from local farms. This is pizza the way it was meant to be.</p>
+  <div class="hero-btns">
+    <a href="#menu" class="btn-fire">See Our Menu</a>
+    <a href="#contact" class="btn-ghost">Reserve a Table</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-inner">
+    🔥 Wood-Fired Perfection &nbsp;·&nbsp; 🍕 Open Daily 11AM–10PM &nbsp;·&nbsp; 🌶 Locally Sourced &nbsp;·&nbsp; ⭐ 4.9 Stars on Google &nbsp;·&nbsp; 🔥 Wood-Fired Perfection &nbsp;·&nbsp; 🍕 Open Daily 11AM–10PM &nbsp;·&nbsp; 🌶 Locally Sourced &nbsp;·&nbsp; ⭐ 4.9 Stars on Google &nbsp;·&nbsp; 🔥 Wood-Fired Perfection &nbsp;·&nbsp; 🍕 Open Daily 11AM–10PM &nbsp;·&nbsp; 🌶 Locally Sourced &nbsp;·&nbsp; ⭐ 4.9 Stars on Google &nbsp;·&nbsp;
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual">
+    <div class="about-box big"><span class="pizza-emoji">🍕</span></div>
+    <div class="about-box small">
+      <div class="stat-block">
+        <div class="stat-num">900°</div>
+        <div class="stat-label">Oven Temperature</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="section-label">Our Story</div>
+    <h2 class="section-title">Born from a <em>love of fire</em></h2>
+    <p class="section-desc">Inferno Pies started in 2019 when Chef Marco dela Cruz returned from Naples with one obsession — the perfect wood-fired pie. We hand-stretch every dough, import San Marzano tomatoes, and fire everything in our custom-built oak oven for exactly 90 seconds.</p>
+    <div class="about-stats">
+      <div class="stat-card"><div class="n">5+</div><div class="l">Years serving Cebu</div></div>
+      <div class="stat-card"><div class="n">18</div><div class="l">Signature pizzas</div></div>
+      <div class="stat-card"><div class="n">90s</div><div class="l">Cook time</div></div>
+      <div class="stat-card"><div class="n">4.9★</div><div class="l">Google rating</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header">
+    <div>
+      <div class="section-label">What We Serve</div>
+      <h2 class="section-title">The <em>Menu</em></h2>
+    </div>
+    <div class="menu-tabs">
+      <button class="tab active" onclick="filterMenu('all', this)">All</button>
+      <button class="tab" onclick="filterMenu('classic', this)">Classics</button>
+      <button class="tab" onclick="filterMenu('special', this)">Specials</button>
+      <button class="tab" onclick="filterMenu('veg', this)">Veggie</button>
+    </div>
+  </div>
+  <div class="menu-grid" id="menu-grid"></div>
+</section>
+
+<!-- SPECIALS -->
+<section id="specials">
+  <div class="section-label">Limited Time</div>
+  <h2 class="section-title">This Week's <em>Specials</em></h2>
+  <div class="specials-grid">
+    <div class="special-card">
+      <div class="special-icon">🌙</div>
+      <div class="special-title">Late Night Deal</div>
+      <div class="special-desc">Order any large pizza after 8PM and get a free garlic bread and drink. Valid Monday to Thursday only.</div>
+      <span class="special-badge">Mon–Thu · After 8PM</span>
+    </div>
+    <div class="special-card">
+      <div class="special-icon">👨‍👩‍👧‍👦</div>
+      <div class="special-title">Family Bundle</div>
+      <div class="special-desc">2 large pizzas + 1 pasta + 4 sodas for only ₱999. Perfect for weekend family dinners.</div>
+      <span class="special-badge">Weekends · ₱999</span>
+    </div>
+    <div class="special-card">
+      <div class="special-icon">🎂</div>
+      <div class="special-title">Birthday Slice</div>
+      <div class="special-desc">Celebrating your birthday this month? Show your ID and get one whole pizza on us. No minimum spend.</div>
+      <span class="special-badge">Free Birthday Pizza</span>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="section-label">What People Say</div>
+  <h2 class="section-title">Our <em>Reviews</em></h2>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"Hands down the best pizza in Cebu. The crust is perfectly charred and the San Marzano sauce is incredible. We come here every Friday night."</p>
+      <div class="review-author">
+        <div class="avatar">JR</div>
+        <div><div class="author-name">Jose Reyes</div><div class="author-loc">Cebu City</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"The Inferno Diavola will change your life. Spicy, smoky, crispy — everything you want in a pizza. The staff is super friendly too!"</p>
+      <div class="review-author">
+        <div class="avatar">MC</div>
+        <div><div class="author-name">Maria Cruz</div><div class="author-loc">Mandaue City</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"Ordered the family bundle for my son's birthday. Amazing value and the kids absolutely loved it. Will definitely be back!"</p>
+      <div class="review-author">
+        <div class="avatar">RL</div>
+        <div><div class="author-name">Rowena Lim</div><div class="author-loc">Talisay City</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div>
+    <div class="section-label">Find Us</div>
+    <h2 class="section-title">Visit or <em>Order</em></h2>
+    <p class="section-desc">Dine in, take out, or call ahead. We're open every day and love walk-ins.</p>
+    <div class="contact-info">
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-detail-label">Address</div>
+          <div class="contact-detail-val">12 Fuente Osmeña Blvd,<br>Cebu City, 6000</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-detail-label">Hours</div>
+          <div class="contact-detail-val">Mon–Thu: 11AM – 10PM<br>Fri–Sun: 11AM – 11PM</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-detail-label">Phone / WhatsApp</div>
+          <div class="contact-detail-val">+63 917 123 4567</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="contact-detail-label">Email</div>
+          <div class="contact-detail-val">hello@infernopies.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="section-label">Get in Touch</div>
+    <h2 class="section-title" style="font-size:2rem;">Make a <em>Reservation</em></h2>
+    <br>
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-field"><label>Name</label><input type="text" placeholder="Juan dela Cruz"></div>
+        <div class="form-field"><label>Phone</label><input type="text" placeholder="+63 9XX XXX XXXX"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Date</label><input type="date"></div>
+        <div class="form-field"><label>Party Size</label>
+          <select>
+            <option>1–2 people</option>
+            <option>3–4 people</option>
+            <option>5–6 people</option>
+            <option>7+ people</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field"><label>Special Requests</label><textarea placeholder="Allergies, occasions, seating preference..."></textarea></div>
+      <button class="submit-btn" onclick="handleSubmit()">Reserve My Table 🔥</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Inferno<span> Pies</span></div>
+  <div class="footer-links">
+    <a href="#about">Our Story</a>
+    <a href="#menu">Menu</a>
+    <a href="#specials">Specials</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="footer-copy">© 2025 Inferno Pies. All rights reserved.</div>
+</footer>
+
+<script>
+// ── MENU DATA ──
+const menuItems = [
+  { name: "Margherita Classica", desc: "San Marzano tomato, fior di latte mozzarella, fresh basil, extra virgin olive oil", price: "₱320", emoji: "🍕", tag: "Classic", cat: "classic" },
+  { name: "Inferno Diavola", desc: "Spicy salami, chili oil, mozzarella, roasted peppers, fresh chili", price: "₱390", emoji: "🌶️", tag: "Bestseller", cat: "special" },
+  { name: "Truffle Bianca", desc: "White cream base, truffle oil, mushroom medley, parmesan, arugula", price: "₱450", emoji: "🍄", tag: "Premium", cat: "special" },
+  { name: "BBQ Smokehouse", desc: "Smoky BBQ sauce, pulled chicken, red onion, mozzarella, cilantro", price: "₱410", emoji: "🍗", tag: null, cat: "classic" },
+  { name: "Garden Verde", desc: "Pesto base, zucchini, cherry tomato, bell pepper, goat cheese, pine nuts", price: "₱370", emoji: "🥗", tag: "Veg", cat: "veg" },
+  { name: "Pepperoni Blaze", desc: "Double pepperoni, mozzarella, tomato sauce, oregano, chili flakes", price: "₱380", emoji: "🔥", tag: "Popular", cat: "classic" },
+  { name: "Prosciutto Fig", desc: "Prosciutto di Parma, fresh figs, gorgonzola, honey drizzle, walnuts", price: "₱480", emoji: "🍯", tag: "Chef's Pick", cat: "special" },
+  { name: "Four Cheese", desc: "Mozzarella, parmesan, gorgonzola, ricotta, cherry tomato, fresh basil", price: "₱420", emoji: "🧀", tag: "Veg", cat: "veg" },
+  { name: "Seafood Vulcano", desc: "Shrimp, squid, clams, tomato base, capers, lemon zest, parsley", price: "₱490", emoji: "🦐", tag: null, cat: "special" },
+];
+
+let currentCat = 'all';
+
+function renderMenu(cat) {
+  const grid = document.getElementById('menu-grid');
+  const filtered = cat === 'all' ? menuItems : menuItems.filter(i => i.cat === cat);
+  grid.innerHTML = filtered.map(item => `
+    <div class="menu-card">
+      <div class="menu-card-img">
+        <span style="position:relative;z-index:1;">${item.emoji}</span>
+        ${item.tag ? `<div class="menu-tag">${item.tag}</div>` : ''}
+      </div>
+      <div class="menu-card-body">
+        <div class="menu-card-name">${item.name}</div>
+        <div class="menu-card-desc">${item.desc}</div>
+        <div class="menu-card-footer">
+          <div class="menu-price">${item.price}</div>
+          <button class="add-btn" onclick="addToOrder('${item.name}')">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterMenu(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu(cat);
+}
+
+function addToOrder(name) {
+  const btn = event.target;
+  btn.textContent = '✓';
+  btn.style.background = 'var(--orange)';
+  btn.style.color = 'var(--black)';
+  setTimeout(() => { btn.textContent = '+'; btn.style.background = ''; btn.style.color = 'var(--orange)'; }, 1500);
+}
+
+function handleSubmit() {
+  const btn = document.querySelector('.submit-btn');
+  btn.textContent = '✓ Reservation Sent!';
+  btn.style.background = '#16a34a';
+  setTimeout(() => { btn.textContent = 'Reserve My Table 🔥'; btn.style.background = ''; }, 3000);
+}
+
+// ── EMBERS ──
+function spawnEmbers() {
+  const hero = document.getElementById('hero');
+  for (let i = 0; i < 18; i++) {
+    const e = document.createElement('div');
+    e.className = 'ember';
+    const size = Math.random() * 4 + 2;
+    e.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random() * 100}%;
+      background: ${Math.random() > 0.5 ? '#f97316' : '#fbbf24'};
+      animation-duration: ${Math.random() * 6 + 5}s;
+      animation-delay: ${Math.random() * 8}s;
+      opacity: 0;
+    `;
+    hero.appendChild(e);
+  }
+}
+
+renderMenu('all');
+spawnEmbers();
+</script>
+</body>
+</html>
